@@ -1,0 +1,46 @@
+name: Get AVP Booters
+
+on:
+  workflow_dispatch:
+
+jobs:
+  extract:
+    runs-on: macos-15
+
+    steps:
+      - name: Check environment
+        run: |
+          sw_vers
+          uname -a
+          uname -m
+
+      - name: Check files
+        run: |
+          BASE="/System/Library/Frameworks/Virtualization.framework/Versions/A/Resources"
+
+          ls -lah "$BASE"
+
+          test -f "$BASE/AVPBooter.vresearch1.bin"
+          test -f "$BASE/AVPSEPBooter.vresearch1.bin"
+
+          shasum -a 256 \
+            "$BASE/AVPBooter.vresearch1.bin" \
+            "$BASE/AVPSEPBooter.vresearch1.bin"
+
+      - name: Copy files
+        run: |
+          BASE="/System/Library/Frameworks/Virtualization.framework/Versions/A/Resources"
+
+          mkdir -p booters
+
+          cp "$BASE/AVPBooter.vresearch1.bin" booters/
+          cp "$BASE/AVPSEPBooter.vresearch1.bin" booters/
+
+          ls -lh booters
+
+      - name: Upload files
+        uses: actions/upload-artifact@v4
+        with:
+          name: AVP-vresearch1-booters
+          path: booters/
+          retention-days: 1
